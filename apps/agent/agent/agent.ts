@@ -3,7 +3,7 @@ import "@crm/env/load";
 import { onTelemetryProblem, syncVersion } from "@crm/telemetry";
 import { defineAgent, defineDynamic } from "eve";
 import { logCapabilities } from "./lib/capabilities";
-import { selectedModel } from "./lib/model";
+import { selectedModel, stepModel } from "./lib/model";
 
 void logCapabilities();
 
@@ -13,7 +13,11 @@ void syncVersion();
 
 export default defineAgent({
 	model: defineDynamic({
-		events: { "session.started": () => selectedModel() },
+		events: {
+			"session.started": () => selectedModel(),
+			"step.started": async (_event, ctx) =>
+				stepModel(await selectedModel(), ctx.session.id),
+		},
 	}),
 	limits: {
 		maxInputTokensPerSession: 500_000,
